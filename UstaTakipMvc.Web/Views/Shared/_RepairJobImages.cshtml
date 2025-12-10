@@ -5,10 +5,10 @@
 @{
     var repairJobId = Model;
 
-    string apiBase = Config["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
-    if (apiBase.EndsWith("/api", StringComparison.OrdinalIgnoreCase))
-        apiBase = apiBase[..^4];
+    // TARAYICININ GÖRMESİ GEREKEN BASE URL
+    string publicBase = Config["ApiSettings:PublicUrl"]?.TrimEnd('/') ?? "";
 
+    // API’den gelen resim listesi
     var imgs = ViewBag.RepairJobImages as List<RepairJobImageListDto> ?? new();
 }
 
@@ -42,13 +42,20 @@
         @for (int i = 0; i < imgs.Count; i++)
         {
             var img = imgs[i];
-            string fullSrc = apiBase + (img.ImagePath.StartsWith("/") ? img.ImagePath : "/" + img.ImagePath);
+
+            string path = img.ImagePath?.Trim() ?? "";
+            if (!path.StartsWith("/"))
+                path = "/" + path;
+
+            // 🔥 AYNEN VehicleImages GİBİ → TAM DOĞRU URL
+            // http://localhost:5280/images/repairjobs/xxxx.jpg
+            string fullSrc = publicBase + path;
 
             <div class="col">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="ratio ratio-1x1">
                         <img src="@fullSrc"
-                             class="img-fluid w-100 h-100 gallery-item"
+                             class="img-fluid w-100 h-100"
                              style="object-fit:cover; cursor:pointer"
                              loading="lazy"
                              data-index="@i"
@@ -79,5 +86,7 @@
 }
 else
 {
-    <div class="alert alert-info mt-3">Bu tamir kaydına ait resim bulunmuyor.</div>
+    <div class="alert alert-info mt-3">
+        Bu tamir kaydına ait resim bulunmuyor.
+    </div>
 }

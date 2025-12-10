@@ -88,14 +88,12 @@
         </button>
     </div>
 </form>
-
 <hr />
 <h5 class="mt-4">Resimler</h5>
 
 @{
-    string apiBase = Config["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
-    if (apiBase.EndsWith("/api", StringComparison.OrdinalIgnoreCase))
-        apiBase = apiBase[..^4];
+    // TARAYICI için gerçek adres
+    string publicBase = Config["ApiSettings:PublicUrl"]?.TrimEnd('/') ?? "";
 }
 
 @if (images.Any())
@@ -109,7 +107,8 @@
             if (!path.StartsWith("/"))
                 path = "/" + path;
 
-            string fullSrc = apiBase + path;
+            // 🔥 BURASI KRİTİK → http://localhost:5280/images/repairjobs/...
+            string fullSrc = publicBase + path;
 
             <div class="col">
                 <div class="card h-100 shadow-sm border-0">
@@ -148,6 +147,7 @@ else
 {
     <div class="alert alert-info mt-3">Bu kayda ait resim bulunmamaktadır.</div>
 }
+
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

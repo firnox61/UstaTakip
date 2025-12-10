@@ -35,8 +35,13 @@ namespace UstaTakip.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    NationalId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CompanyName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    TaxNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -128,6 +133,7 @@ namespace UstaTakip.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CompanyName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AgencyCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PolicyNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -139,28 +145,6 @@ namespace UstaTakip.Infrastructure.Migrations
                     table.PrimaryKey("PK_InsurancePolicies", x => x.Id);
                     table.ForeignKey(
                         name: "FK_InsurancePolicies_Vehicles_VehicleId",
-                        column: x => x.VehicleId,
-                        principalTable: "Vehicles",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "RepairJobs",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    VehicleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_RepairJobs", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_RepairJobs_Vehicles_VehicleId",
                         column: x => x.VehicleId,
                         principalTable: "Vehicles",
                         principalColumn: "Id",
@@ -188,12 +172,42 @@ namespace UstaTakip.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "RepairJobs",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    VehicleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    InsurancePaymentRate = table.Column<int>(type: "int", nullable: false),
+                    InsurancePolicyId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RepairJobs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RepairJobs_InsurancePolicies_InsurancePolicyId",
+                        column: x => x.InsurancePolicyId,
+                        principalTable: "InsurancePolicies",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RepairJobs_Vehicles_VehicleId",
+                        column: x => x.VehicleId,
+                        principalTable: "Vehicles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "InsurancePayments",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     RepairJobId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     InsurancePolicyId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PaymentRate = table.Column<int>(type: "int", nullable: false),
                     PaidAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PaidDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Note = table.Column<string>(type: "nvarchar(max)", nullable: false)
@@ -215,6 +229,26 @@ namespace UstaTakip.Infrastructure.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "RepairJobImages",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    RepairJobId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ImagePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UploadedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RepairJobImages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RepairJobImages_RepairJobs_RepairJobId",
+                        column: x => x.RepairJobId,
+                        principalTable: "RepairJobs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.InsertData(
                 table: "OperationClaims",
                 columns: new[] { "Id", "Name" },
@@ -232,13 +266,22 @@ namespace UstaTakip.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_InsurancePayments_RepairJobId",
                 table: "InsurancePayments",
-                column: "RepairJobId",
-                unique: true);
+                column: "RepairJobId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_InsurancePolicies_VehicleId",
                 table: "InsurancePolicies",
                 column: "VehicleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RepairJobImages_RepairJobId",
+                table: "RepairJobImages",
+                column: "RepairJobId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RepairJobs_InsurancePolicyId",
+                table: "RepairJobs",
+                column: "InsurancePolicyId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RepairJobs_VehicleId",
@@ -282,13 +325,13 @@ namespace UstaTakip.Infrastructure.Migrations
                 name: "InsurancePayments");
 
             migrationBuilder.DropTable(
+                name: "RepairJobImages");
+
+            migrationBuilder.DropTable(
                 name: "UserOperationClaims");
 
             migrationBuilder.DropTable(
                 name: "VehicleImages");
-
-            migrationBuilder.DropTable(
-                name: "InsurancePolicies");
 
             migrationBuilder.DropTable(
                 name: "RepairJobs");
@@ -298,6 +341,9 @@ namespace UstaTakip.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "Users");
+
+            migrationBuilder.DropTable(
+                name: "InsurancePolicies");
 
             migrationBuilder.DropTable(
                 name: "Vehicles");

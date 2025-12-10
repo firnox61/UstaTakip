@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: ustasql
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Password123*
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - usta-net
+
+  api:
+    build:
+      context: .
+      dockerfile: UstaTakip.WebAPI/Dockerfile
+    container_name: usta-api
+    depends_on:
+      - mssql
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=mssql,1433;Database=ustadb;User Id=sa;Password=Password123*;Encrypt=False;TrustServerCertificate=True;
+    ports:
+      - "5280:8080"
+    volumes:
+      - ./UstaTakip.WebAPI/wwwroot/images/vehicles:/app/wwwroot/images/vehicles
+      - ./UstaTakip.WebAPI/wwwroot/images/repairjobs:/app/wwwroot/images/repairjobs
+
+    networks:
+      - usta-net
+
+  mvc:
+    build:
+      context: .
+      dockerfile: UstaTakipMvc.Web/Dockerfile
+    container_name: usta-mvc
+    depends_on:
+      - api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ApiSettings__BaseUrl=http://api:8080/api/
+      - ApiSettings__PublicUrl=http://localhost:5280/
+      # - ApiSettings__BaseUrl=https://b35ec0d28f7e.ngrok-free.app/api/
+      # - ApiSettings__PublicUrl=https://b35ec0d28f7e.ngrok-free.app/
+    ports:
+      - "5278:8090"
+    networks:
+      - usta-net
+
+volumes:
+  mssql_data:
+
+networks:
+  usta-net:

@@ -13,7 +13,9 @@ builder.Services.AddTransient<UstaTakipMvc.Web.Security.BearerTokenHandler>();
 // DI container'a HttpClientFactory ekle
 builder.Services.AddHttpClient("UstaApi", c =>
 {
-    c.BaseAddress = new Uri("http://localhost:5280/api/"); // PROD'da https
+    // c.BaseAddress = new Uri("http://localhost:5280/api/"); // PROD'da https
+    c.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]);
+
 })
 .AddHttpMessageHandler<BearerTokenHandler>();
 

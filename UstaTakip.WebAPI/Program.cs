@@ -89,22 +89,35 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod();
     });
 });
-
 var app = builder.Build();
 
-app.UseCors();
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// DB migrate
+/*
+using (var scope = app.Services.CreateScope())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    var db = scope.ServiceProvider.GetRequiredService<DataContext>();
+    db.Database.Migrate();
+}*/
+
+// Swagger — HER ORTAMDA AÇ
+app.UseSwagger();
+app.UseSwaggerUI();
+
+app.UseCors();
+
 app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
-//app.UseAntiforgery();
 
 app.MapControllers();
-// Basit health endpoint(taný kolay olsun)
+
+// health
 app.MapGet("/api/health", () => Results.Ok(new { ok = true, ts = DateTime.UtcNow }));
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<DataContext>();
+    db.Database.Migrate();
+}
+
 app.Run();
