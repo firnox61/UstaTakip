@@ -282,6 +282,7 @@
 .modal {
     z-index: 2060 !important;
 }
+
 .modal-dialog {
     z-index: 2070 !important;
 }

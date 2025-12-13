@@ -5,8 +5,12 @@
     <label class="form-label d-block">Müşteri Tipi</label>
 
     <div class="form-check form-switch">
-        <input class="form-check-input" type="checkbox" role="switch" id="typeSwitch"
-               @(Model.Type == CustomerType.Corporate ? "checked" : "")>
+        <input class="form-check-input"
+               type="checkbox"
+               role="switch"
+               id="typeSwitch"
+               @(Model.Type == CustomerType.Corporate ? "checked" : "") />
+
         <label class="form-check-label" for="typeSwitch">
             <span id="typeLabel">
                 @(Model.Type == CustomerType.Corporate ? "Tüzel" : "Bireysel")
@@ -14,13 +18,17 @@
         </label>
     </div>
 
+    <!-- 🔥 Model binding için tek gerçek kaynak -->
     <input type="hidden" asp-for="Type" id="typeInput" />
 </div>
 
 <hr />
 
-<!-- Bireysel Alanlar -->
-<div id="individualFields">
+<!-- ===============================
+     BİREYSEL ALANLAR
+=============================== -->
+<div id="individualFields"
+     style="@(Model.Type == CustomerType.Corporate ? "display:none;" : "")">
     <div class="row g-3">
         <div class="col-md-6">
             <label asp-for="FullName" class="form-label">Ad Soyad</label>
@@ -36,8 +44,11 @@
     </div>
 </div>
 
-<!-- Tüzel Alanlar -->
-<div id="corporateFields">
+<!-- ===============================
+     TÜZEL ALANLAR
+=============================== -->
+<div id="corporateFields"
+     style="@(Model.Type == CustomerType.Individual ? "display:none;" : "")">
     <div class="row g-3">
         <div class="col-md-6">
             <label asp-for="CompanyName" class="form-label">Şirket Ünvanı</label>

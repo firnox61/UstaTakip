@@ -42,8 +42,19 @@ namespace UstaTakip.Application.MappingProfiles
 
             // Customer
             CreateMap<CustomerCreateDto, Customer>();
-            CreateMap<CustomerUpdateDto, Customer>();
-            CreateMap<Customer, CustomerUpdateDto>();
+            CreateMap<Customer, CustomerUpdateDto>()
+      .ForMember(d => d.Type, o => o.MapFrom(s => s.Type))
+      .ForMember(d => d.Phone, o => o.MapFrom(s => s.Phone))
+      .ForMember(d => d.Address, o => o.MapFrom(s => s.Address))
+
+      // Bireysel
+      .ForMember(d => d.FullName, o => o.MapFrom(s => s.FullName))
+      .ForMember(d => d.NationalId, o => o.MapFrom(s => s.NationalId))
+
+      // Tüzel
+      .ForMember(d => d.CompanyName, o => o.MapFrom(s => s.CompanyName))
+      .ForMember(d => d.TaxNumber, o => o.MapFrom(s => s.TaxNumber));
+
             CreateMap<Customer, CustomerListDto>()
     .ForMember(dest => dest.DisplayName, opt =>
         opt.MapFrom(src =>

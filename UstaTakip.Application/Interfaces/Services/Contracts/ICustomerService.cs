@@ -14,6 +14,8 @@ namespace UstaTakip.Application.Interfaces.Services.Contracts
         Task<IDataResult<CustomerListDto>> GetByIdAsync(Guid id);
         Task<IResult> AddAsync(CustomerCreateDto dto);
         Task<IResult> UpdateAsync(CustomerUpdateDto dto);
+        Task<IDataResult<CustomerUpdateDto>> GetForUpdateAsync(Guid id);
+
         Task<IResult> DeleteAsync(Guid id);
     }
 

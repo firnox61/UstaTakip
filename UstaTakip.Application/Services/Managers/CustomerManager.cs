@@ -64,6 +64,16 @@ namespace UstaTakip.Application.Services.Managers
             var dto = _mapper.Map<CustomerListDto>(customer);
             return new SuccessDataResult<CustomerListDto>(dto);
         }
+        [CacheAspect]
+        public async Task<IDataResult<CustomerUpdateDto>> GetForUpdateAsync(Guid id)
+        {
+            var customer = await _customerDal.GetAsync(x => x.Id == id);
+            if (customer == null)
+                return new ErrorDataResult<CustomerUpdateDto>("Müşteri bulunamadı.");
+
+            var dto = _mapper.Map<CustomerUpdateDto>(customer);
+            return new SuccessDataResult<CustomerUpdateDto>(dto);
+        }
 
         [TransactionScopeAspect]
         [CacheRemoveAspect("ICustomerService.Get*")]
@@ -73,11 +83,36 @@ namespace UstaTakip.Application.Services.Managers
             if (existing == null)
                 return new ErrorResult("Müşteri bulunamadı.");
 
-            _mapper.Map(dto, existing);
+            // Ortak alanlar
+            existing.Type = dto.Type;
+            existing.Phone = dto.Phone;
+            existing.Address = dto.Address;
+
+            if (dto.Type == CustomerType.Individual)
+            {
+                // ✅ Bireysel alanlar
+                existing.FullName = dto.FullName;
+                existing.NationalId = dto.NationalId;
+
+                // ❌ Tüzel alanları TEMİZLE
+                existing.CompanyName = null;
+                existing.TaxNumber = null;
+            }
+            else if (dto.Type == CustomerType.Corporate)
+            {
+                // ✅ Tüzel alanlar
+                existing.CompanyName = dto.CompanyName;
+                existing.TaxNumber = dto.TaxNumber;
+
+                // ❌ Bireysel alanları TEMİZLE
+                existing.FullName = null;
+                existing.NationalId = null;
+            }
 
             await _customerDal.UpdateAsync(existing);
             return new SuccessResult("Müşteri güncellendi.");
         }
+
 
     }
 

@@ -42,6 +42,16 @@ namespace UstaTakip.WebAPI.Controllers
                 return Ok(result);
             return BadRequest(result);
         }
+        [HttpGet("for-update/{id}")]
+        public async Task<IActionResult> GetForUpdate(Guid id)
+        {
+            var result = await _customerService.GetForUpdateAsync(id);
+            if (!result.Success)
+                return NotFound(result);
+
+            return Ok(result);
+        }
+
 
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] CustomerUpdateDto dto)

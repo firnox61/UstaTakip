@@ -8,7 +8,9 @@
 }
 
 <div class="d-flex align-items-center mb-3">
-    <h4 class="mb-0 me-auto"><i class="fa-solid fa-car-side me-2"></i>Araçlar</h4>
+    <h4 class="mb-0 me-auto">
+        <i class="fa-solid fa-car-side me-2"></i>Araçlar
+    </h4>
     <a asp-action="Create" class="btn btn-primary">
         <i class="fa-solid fa-plus me-1"></i> Yeni Araç
     </a>
@@ -16,11 +18,16 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
+
+        <!-- 🔍 Search -->
         <div class="row g-2 mb-3">
             <div class="col-12 col-md-6 ms-auto">
                 <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
-                    <input id="q" type="search" class="form-control" placeholder="Plaka, müşteri, marka/model ara...">
+                    <span class="input-group-text">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input id="q" type="search" class="form-control"
+                           placeholder="Plaka, müşteri, marka/model ara...">
                 </div>
             </div>
         </div>
@@ -53,80 +60,64 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@v.Id"
+                                       class="btn btn-sm btn-outline-secondary">
                                         <i class="fa-regular fa-pen-to-square"></i>
                                     </a>
-                                    <button class="btn btn-sm btn-outline-danger ms-1"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#confirmDeleteModal"
-                                            data-id="@v.Id"
-                                            data-title="@v.Plate">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                    </button>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@v.Id"
+                                          method="post"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger ms-1"
+                                                onclick="return confirm('Bu araç silinsin mi?');">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </form>
+
                                 </td>
                             </tr>
                         }
                     }
                     else
                     {
-                        <tr><td colspan="6" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted py-4">
+                                Kayıt bulunamadı.
+                            </td>
+                        </tr>
                     }
                 </tbody>
             </table>
         </div>
-    </div>
-</div>
 
-<!-- Silme Onay Modali -->
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-regular fa-trash-can me-2"></i>Araç Sil</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="alert alert-warning mb-0">
-                    <div class="small text-muted">Silinecek kayıt:</div>
-                    <div class="fw-semibold" id="delItemTitle">-</div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <form id="delForm" asp-action="Delete" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" id="delId" />
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fa-regular fa-trash-can me-1"></i> Sil
-                    </button>
-                </form>
-            </div>
-        </div>
     </div>
 </div>
 
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            // client-side arama
+
             const q = document.getElementById("q");
-            const rows = Array.from(document.querySelectorAll("#vehiclesTable tbody tr[data-row]"));
+            const rows = Array.from(
+                document.querySelectorAll("#vehiclesTable tbody tr[data-row]")
+            );
+
             q?.addEventListener("input", function () {
                 const needle = (q.value || "").toLowerCase();
                 rows.forEach(tr => {
                     const hay = Array.from(tr.querySelectorAll("[data-col]"))
-                                     .map(td => (td.textContent || "").toLowerCase()).join(" ");
+                        .map(td => (td.textContent || "").toLowerCase())
+                        .join(" ");
                     tr.style.display = hay.includes(needle) ? "" : "none";
                 });
             });
 
-            // delete modal set
-            const modal = document.getElementById('confirmDeleteModal');
-            modal?.addEventListener('show.bs.modal', function (event) {
-                const btn = event.relatedTarget;
-                document.getElementById('delId').value = btn.getAttribute('data-id');
-                document.getElementById('delItemTitle').textContent = btn.getAttribute('data-title');
-            });
         });
     </script>
 }

@@ -81,15 +81,17 @@ namespace UstaTakipMvc.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(Guid id, CancellationToken ct)
         {
-            var resp = await _api.GetAsync($"Customers/{id}", ct);
+            var resp = await _api.GetAsync($"Customers/for-update/{id}", ct);
             if (!resp.IsSuccessStatusCode)
             {
                 TempData["Error"] = await ReadApiErrorAsync(resp, ct);
                 return RedirectToAction(nameof(Index));
             }
 
-            var wrapper = await resp.Content.ReadFromJsonAsync<ApiDataResult<CustomerUpdateDto>>(_json, ct);
-            if (wrapper is null || wrapper.Success != true || wrapper.Data is null)
+            var wrapper = await resp.Content
+                .ReadFromJsonAsync<ApiDataResult<CustomerUpdateDto>>(_json, ct);
+
+            if (wrapper?.Success != true || wrapper.Data == null)
             {
                 TempData["Error"] = wrapper?.Message ?? "Müşteri bulunamadı.";
                 return RedirectToAction(nameof(Index));
@@ -97,6 +99,7 @@ namespace UstaTakipMvc.Web.Controllers
 
             return View(wrapper.Data);
         }
+
 
         // EDIT (POST)
         [HttpPost]
